@@ -30,15 +30,26 @@ void main() async {
   // 2. Initialize Firebase (Unchanged)
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // 3. Set web persistence (Unchanged)
-  await FirebaseAuth.instance.setPersistence(Persistence.LOCAL);
-
   // 4. --- THIS IS THE FIX ---
   // We manually create the CartProvider instance *before* runApp
   final cartProvider = CartProvider();
 
   // 5. We call our new initialize method *before* runApp
   cartProvider.initializeAuthListener();
+
+  // 10. Remove splash screen (Unchanged)
+  FlutterNativeSplash.remove();
+  // 7. This is the NEW code for runApp
+  runApp(
+    // 8. We use ChangeNotifierProvider.value
+    ChangeNotifierProvider.value(
+      value: cartProvider, // 9. We provide the instance we already created
+      child: const MyApp(),
+    ),
+  );
+  
+  // 3. Set web persistence (Unchanged)
+  await FirebaseAuth.instance.setPersistence(Persistence.LOCAL);
 
   // 6. This is the old, buggy code we are replacing:
   /*
@@ -49,18 +60,6 @@ void main() async {
     ),
   );
   */
-
-  // 7. This is the NEW code for runApp
-  runApp(
-    // 8. We use ChangeNotifierProvider.value
-    ChangeNotifierProvider.value(
-      value: cartProvider, // 9. We provide the instance we already created
-      child: const MyApp(),
-    ),
-  );
-
-  // 10. Remove splash screen (Unchanged)
-  FlutterNativeSplash.remove();
 }
 
 class MyApp extends StatelessWidget {
